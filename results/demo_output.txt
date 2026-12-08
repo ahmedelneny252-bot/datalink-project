@@ -1,0 +1,72 @@
+Distortion demonstration
+==============================================================================
+
+Part 1: one bit flipped in the whole stream
+------------------------------------------------------------------------------
+
+Huffman coding
+  original : 'The quick brown fox jumps over the lazy dog.'
+  received : 'The rvicl bsoxp foy jvnqt owes uhe ma{z dog.'
+  stream   : 785 bits, 1 flipped (1 in 785)
+  status   : DECODED
+  bytes out: 44 of 44
+  first    : first wrong byte at position 4
+  matches  : NO - sentence damaged
+
+LZW coding
+  original : 'The quick brown fox jumps over the lazy dog.'
+  received : 'The quick brown fox jump3 over the lazy dog.'
+  stream   : 509 bits, 1 flipped (1 in 509)
+  status   : DECODED
+  bytes out: 44 of 44
+  first    : first wrong byte at position 24
+  matches  : NO - sentence damaged
+
+Part 2: the long sentence at several error rates
+------------------------------------------------------------------------------
+method       rate    flips     status   matches    bytes   first diff
+---------------------------------------------------------------------
+Huffman  1 in 1000        4    DECODED        no  886/886          140
+Huffman  1 in 200       22     FAILED        no    0/886            0
+Huffman  1 in 100       43     FAILED        no    0/886            0
+Huffman   1 in 20      216     FAILED        no    0/886            0
+LZW      1 in 1000        5    DECODED        no  886/886           34
+LZW      1 in 200       23     FAILED        no    0/886            0
+LZW      1 in 100       46    DECODED        no   35/886           22
+LZW       1 in 20      230     FAILED        no    0/886            0
+---------------------------------------------------------------------
+
+Part 3: the three programs, run as the README says
+------------------------------------------------------------------------------
+A message goes through transmitter.py, channel.py and receiver.py, and
+their own output is printed below without editing.
+
+Transmitter
+  message      : "Information theory studies the quantification, storage and communication of information. A source coder removes redundancy from the message before transmission, while a channel coder adds controlled redundancy so that the receiver can detect and correct the damage that the channel introduces on the way. The two jobs pull in opposite directions, and that tension is the heart of the subject: the source coder tries to make the message as short as it can be, and the channel coder has to give some of that length back as structure the receiver can check. A compressor therefore makes a channel's errors worse, because the redundancy it removes was the very thing that would have let the receiver notice that something had gone wrong. This project measures both halves of that statement: how much shorter the message becomes, and what happens to it when the shortened message is damaged."
+  bytes        : 886   bits before coding: 7088
+
+  method   total bits table bits    payload    ratio   file
+  Huffman        4317        528       3685   1.642x   out/demo.huffman.bin (540 bytes, 3 pad bits)
+
+  original text saved to out/demo.txt
+
+Channel
+  input        : out/demo.huffman.bin (540 bytes, 4320 bits)
+  error rate   : 0.0100 requested, 0.0100 actual
+  bits flipped : 43 of 4320
+  seed         : 7
+  output       : out/demo.huffman.rx.bin
+  log          : out/demo.huffman.rx.bin.channel.json
+
+Receiver
+  stream       : out/demo.huffman.rx.bin (540 bytes, 4320 bits)
+  method       : Huffman
+  status       : FAILED
+  reason       : HuffmanError: code table lists byte 109 twice
+  recovered    : ''
+  bytes out    : 0 (header said 886)
+  bits changed : 43 of 4320 (channel log; 0.0100 of the stream)
+  matches      : NO - the sentence was damaged
+  first diff   : at byte 0 of 886
+  expected     : "Information theory studies the quantification, storage and communication of information. A source coder removes redundancy from the message before transmission, while a channel coder adds controlled redundancy so that the receiver can detect and correct the damage that the channel introduces on the way. The two jobs pull in opposite directions, and that tension is the heart of the subject: the source coder tries to make the message as short as it can be, and the channel coder has to give some of that length back as structure the receiver can check. A compressor therefore makes a channel's errors worse, because the redundancy it removes was the very thing that would have let the receiver notice that something had gone wrong. This project measures both halves of that statement: how much shorter the message becomes, and what happens to it when the shortened message is damaged."
+
