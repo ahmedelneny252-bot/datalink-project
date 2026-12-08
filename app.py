@@ -187,6 +187,13 @@ def icon_uri(name, color, size=13):
     return "data:image/svg+xml;utf8," + urllib.parse.quote(svg)
 
 
+def picture(desktop, phone):
+    """Two renders of one chart: CSS shows the phone one below 560px."""
+    return ('<div class="dl-shot desk" style="background-image:url(\'%s\')"></div>'
+            '<div class="dl-shot phone" style="background-image:url(\'%s\')"></div>'
+            % (desktop, phone))
+
+
 def spark_uri(values, color, width=0.90, height=0.27):
     """A small trend line for a KPI card."""
     figure, axis = plt.subplots(figsize=(width, height))
@@ -199,54 +206,79 @@ def spark_uri(values, color, width=0.90, height=0.27):
     return figure_uri(figure)
 
 
-def trend_uri(xs, series, colors, pal, figsize=(5.0, 1.42), baseline=1.0):
+def _frame(axis, pal, labels=None, label_size=6.4, grid_axis="y"):
+    for side in ("top", "right"):
+        axis.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        axis.spines[side].set_color(pal["grid"])
+    axis.grid(axis=grid_axis, color=pal["grid"], linewidth=0.6)
+    axis.set_axisbelow(True)
+    axis.tick_params(colors=pal["muted"], labelsize=label_size, length=2)
+    if labels is not None:
+        axis.set_xticks(list(range(len(labels))))
+        axis.set_xticklabels(labels)
+
+
+def trend_uri(xs, series, colors, pal, compact=False):
     """Two series over a shared x axis, with the break-even line at 1.0."""
-    figure, axis = plt.subplots(figsize=figsize)
+    if compact:
+        figure, axis = plt.subplots(figsize=(3.72, 1.24), dpi=100)
+        size, step = 7.4, 2
+    else:
+        figure, axis = plt.subplots(figsize=(5.0, 1.42))
+        size, step = 6.4, 1
     low = min(min(values) for values in series)
     for values, color in zip(series, colors):
         axis.plot(xs, values, color=color, linewidth=1.6, marker="o",
                   markersize=2.2, markeredgewidth=0)
         axis.fill_between(xs, values, low, color=color, alpha=0.12, linewidth=0)
-    axis.axhline(baseline, color=pal["muted"], linewidth=0.8,
+    axis.axhline(1.0, color=pal["muted"], linewidth=0.8,
                  linestyle=(0, (4, 3)), alpha=0.85)
-    axis.set_xticks(list(xs))
-    axis.set_xticklabels(["{:,}".format(int(value)) for value in xs])
-    for side in ("top", "right"):
-        axis.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        axis.spines[side].set_color(pal["grid"])
-    axis.grid(axis="y", color=pal["grid"], linewidth=0.6)
-    axis.set_axisbelow(True)
-    axis.tick_params(colors=pal["muted"], labelsize=6.4, length=2)
+    shown = list(range(0, len(xs), step))
+    if shown[-1] != len(xs) - 1:
+        shown.append(len(xs) - 1)
+    axis.set_xticks([xs[index] for index in shown])
+    axis.set_xticklabels(["{:,}".format(int(xs[index])) for index in shown])
+    _frame(axis, pal, label_size=size)
     axis.margins(x=0.02, y=0.16)
-    figure.subplots_adjust(left=0.075, right=0.995, bottom=0.19, top=0.97)
+    figure.subplots_adjust(left=0.085, right=0.995, bottom=0.19, top=0.97)
     return figure_uri(figure)
 
 
-def donut_uri(parts, colors, center, caption, pal, figsize=(2.45, 1.30)):
-    figure, axis = plt.subplots(figsize=figsize)
+def donut_uri(parts, colors, center, caption, pal, compact=False):
+    if compact:
+        figure, axis = plt.subplots(figsize=(1.64, 1.02), dpi=100)
+        big, small, width = 11.5, 5.6, 0.30
+    else:
+        figure, axis = plt.subplots(figsize=(2.45, 1.30))
+        big, small, width = 15, 5.8, 0.30
     axis.pie(parts, colors=colors, startangle=90, counterclock=False,
-             wedgeprops=dict(width=0.30, edgecolor=pal["surface"], linewidth=1.6))
-    axis.text(0, 0.12, center, ha="center", va="center", fontsize=15,
+             wedgeprops=dict(width=width, edgecolor=pal["surface"], linewidth=1.6))
+    axis.text(0, 0.12, center, ha="center", va="center", fontsize=big,
               fontweight="bold", color=pal["text"])
-    axis.text(0, -0.20, caption, ha="center", va="center", fontsize=5.8,
+    axis.text(0, -0.20, caption, ha="center", va="center", fontsize=small,
               color=pal["muted"])
     axis.set_aspect("equal")
     figure.subplots_adjust(left=0.02, right=0.98, bottom=0.02, top=0.98)
     return figure_uri(figure)
 
 
-def radar_uri(labels, series, colors, pal, figsize=(2.52, 1.58)):
+def radar_uri(labels, series, colors, pal, compact=False):
+    if compact:
+        figure = plt.figure(figsize=(1.64, 1.20), dpi=100)
+        size, margin = 5.8, (0.15, 0.85, 0.12, 0.87)
+    else:
+        figure = plt.figure(figsize=(2.52, 1.58))
+        size, margin = 5.8, (0.15, 0.85, 0.13, 0.86)
     angles = [index / float(len(labels)) * 2 * math.pi
               for index in range(len(labels))]
     closed = angles + angles[:1]
     top = max(max(values) for values in series) * 1.15
-    figure = plt.figure(figsize=figsize)
     axis = figure.add_subplot(111, polar=True)
     axis.set_theta_offset(math.pi / 2)
     axis.set_theta_direction(-1)
     axis.set_xticks(angles)
-    axis.set_xticklabels(labels, fontsize=5.8, color=pal["muted"])
+    axis.set_xticklabels(labels, fontsize=size, color=pal["muted"])
     axis.tick_params(axis="x", pad=0)
     axis.set_yticklabels([])
     axis.set_ylim(0, top)
@@ -256,36 +288,39 @@ def radar_uri(labels, series, colors, pal, figsize=(2.52, 1.58)):
         data = list(values) + [values[0]]
         axis.plot(closed, data, color=color, linewidth=1.4)
         axis.fill(closed, data, color=color, alpha=0.16)
-    figure.subplots_adjust(left=0.15, right=0.85, bottom=0.13, top=0.86)
+    left, right, bottom, upper = margin
+    figure.subplots_adjust(left=left, right=right, bottom=bottom, top=upper)
     return figure_uri(figure)
 
 
-def bars_uri(labels, series, colors, pal, figsize=(3.30, 1.02)):
+def bars_uri(labels, series, colors, pal, compact=False):
     """Grouped bars: one group per label, one bar per series."""
-    figure, axis = plt.subplots(figsize=figsize)
+    if compact:
+        figure, axis = plt.subplots(figsize=(1.64, 0.98), dpi=100)
+        size = 5.0
+    else:
+        figure, axis = plt.subplots(figsize=(3.30, 1.02))
+        size = 6.2
     positions = list(range(len(labels)))
     width = 0.34
     for index, (values, color) in enumerate(zip(series, colors)):
         offset = (index - (len(series) - 1) / 2.0) * width
         axis.bar([p + offset for p in positions], values, width * 0.86,
                  color=color, linewidth=0, alpha=0.95)
-    for side in ("top", "right"):
-        axis.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        axis.spines[side].set_color(pal["grid"])
-    axis.grid(axis="y", color=pal["grid"], linewidth=0.6)
-    axis.set_axisbelow(True)
-    axis.set_xticks(positions)
-    axis.set_xticklabels(labels)
-    axis.tick_params(colors=pal["muted"], labelsize=6.2, length=2)
+    _frame(axis, pal, labels, label_size=size)
     axis.margins(x=0.07, y=0.16)
     figure.subplots_adjust(left=0.105, right=0.99, bottom=0.20, top=0.96)
     return figure_uri(figure)
 
 
-def wave_uri(counts, bar_color, line_color, pal, figsize=(3.30, 1.02)):
+def wave_uri(counts, bar_color, line_color, pal, compact=False):
     """Bits flipped in each window along the frame, with the running trend."""
-    figure, axis = plt.subplots(figsize=figsize)
+    if compact:
+        figure, axis = plt.subplots(figsize=(1.64, 0.98), dpi=100)
+        size = 6.0
+    else:
+        figure, axis = plt.subplots(figsize=(3.30, 1.02))
+        size = 6.2
     xs = list(range(len(counts)))
     axis.bar(xs, counts, width=0.66, color=bar_color, linewidth=0, alpha=0.5)
     window = max(2, len(counts) // 6)
@@ -295,16 +330,10 @@ def wave_uri(counts, bar_color, line_color, pal, figsize=(3.30, 1.02)):
         chunk = counts[low:low + window]
         smooth.append(sum(chunk) / float(len(chunk)))
     axis.plot(xs, smooth, color=line_color, linewidth=1.4)
-    for side in ("top", "right"):
-        axis.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        axis.spines[side].set_color(pal["grid"])
-    axis.grid(axis="y", color=pal["grid"], linewidth=0.6)
-    axis.set_axisbelow(True)
+    _frame(axis, pal, label_size=size)
     axis.set_xticks([])
-    axis.tick_params(colors=pal["muted"], labelsize=6.2, length=2)
     axis.margins(x=0.01, y=0.18)
-    figure.subplots_adjust(left=0.075, right=0.995, bottom=0.10, top=0.96)
+    figure.subplots_adjust(left=0.085, right=0.995, bottom=0.10, top=0.96)
     return figure_uri(figure)
 
 
@@ -441,26 +470,32 @@ def home_html(data, theme):
 
     # --- row two -----------------------------------------------------------
     sweep_table = shipped("length_sweep.csv")
-    trend = trend_uri(sweep_table["chars"].tolist(),
-                      [sweep_table["huffman_ratio"].tolist(),
-                       sweep_table["lzw_ratio"].tolist()],
-                      [pal["a"], pal["b"]], pal)
+    trend_x = sweep_table["chars"].tolist()
+    trend_series = [sweep_table["huffman_ratio"].tolist(),
+                    sweep_table["lzw_ratio"].tolist()]
+    trend = picture(trend_uri(trend_x, trend_series, [pal["a"], pal["b"]], pal),
+                    trend_uri(trend_x, trend_series, [pal["a"], pal["b"]], pal,
+                              compact=True))
     trend_panel = _panel(
         "Compression ratio vs length",
         "long passage cut to {:,} to {:,} chars &middot; 1.0 is break even"
         .format(int(sweep_table["chars"].min()), int(sweep_table["chars"].max())),
-        '<div class="dl-plot dl-plot-lg"><img src="%s" alt=""></div>' % trend,
+        '<div class="dl-plot dl-plot-lg">%s</div>' % trend,
         _legend([("Huffman", pal["a"]), ("LZW", pal["b"])]))
 
     intact_pct = 100.0 * data["intact"] / data["runs"]
-    donut = donut_uri([data["intact"], data["wrong"],
-                       data["rejected_header"] + data["rejected_payload"]],
-                      [pal["ok"], pal["c"], pal["bad"]],
-                      "{:.0f}%".format(intact_pct), "INTACT RUNS", pal)
+    donut_parts = [data["intact"], data["wrong"],
+                   data["rejected_header"] + data["rejected_payload"]]
+    donut_colors = [pal["ok"], pal["c"], pal["bad"]]
+    donut_center = "{:.0f}%".format(intact_pct)
+    donut = picture(
+        donut_uri(donut_parts, donut_colors, donut_center, "INTACT RUNS", pal),
+        donut_uri(donut_parts, donut_colors, donut_center, "INTACT RUNS", pal,
+                  compact=True))
     donut_panel = _panel(
         "Receiver outcome",
         "{:,} runs &middot; 5 sentences, 2 coders, 5 rates".format(data["runs"]),
-        '<div class="dl-plot dl-plot-lg"><img src="%s" alt=""></div>'
+        '<div class="dl-plot dl-plot-lg">%s</div>'
         '<div class="dl-donut-legend">'
         '<div class="dl-dl"><b><i style="background:%s"></i>Intact</b><span>%d</span></div>'
         '<div class="dl-dl"><b><i style="background:%s"></i>Wrong</b><span>%d</span></div>'
@@ -468,26 +503,34 @@ def home_html(data, theme):
         '</div>' % (donut, pal["ok"], data["intact"], pal["c"], data["wrong"],
                     pal["bad"], data["rejected_header"] + data["rejected_payload"]))
 
-    radar = radar_uri(labels, [huffman_ratio, lzw_ratio], [pal["a"], pal["b"]], pal)
+    radar = picture(
+        radar_uri(labels, [huffman_ratio, lzw_ratio], [pal["a"], pal["b"]], pal),
+        radar_uri(labels, [huffman_ratio, lzw_ratio], [pal["a"], pal["b"]], pal,
+                  compact=True))
     radar_panel = _panel(
         "Ratio by sentence",
         "outer edge {:.2f}x".format(max(ratios)),
-        '<div class="dl-plot dl-plot-lg"><img src="%s" alt=""></div>' % radar,
+        '<div class="dl-plot dl-plot-lg">%s</div>' % radar,
         _legend([("Huffman", pal["a"]), ("LZW", pal["b"])]))
 
     # --- row three ---------------------------------------------------------
-    bars = bars_uri(labels, [huffman_bits, lzw_bits], [pal["a"], pal["b"]], pal)
+    bars = picture(
+        bars_uri(labels, [huffman_bits, lzw_bits], [pal["a"], pal["b"]], pal),
+        bars_uri(labels, [huffman_bits, lzw_bits], [pal["a"], pal["b"]], pal,
+                 compact=True))
     bars_panel = _panel(
         "Coded size per sentence",
         "whole frame in bits, table included",
-        '<div class="dl-plot dl-plot-sm"><img src="%s" alt=""></div>' % bars,
+        '<div class="dl-plot dl-plot-sm">%s</div>' % bars,
         _legend([("Huffman", pal["a"]), ("LZW", pal["b"])]))
 
-    wave = wave_uri(data["window_counts"], pal["b"], pal["a"], pal)
+    wave = picture(
+        wave_uri(data["window_counts"], pal["b"], pal["a"], pal),
+        wave_uri(data["window_counts"], pal["b"], pal["a"], pal, compact=True))
     wave_panel = _panel(
         "Damage along the frame",
         "flips per {}-bit window, Huffman frame, 1 in 100".format(WINDOW_BITS),
-        '<div class="dl-plot dl-plot-sm"><img src="%s" alt=""></div>' % wave,
+        '<div class="dl-plot dl-plot-sm">%s</div>' % wave,
         _legend([("flips", pal["b"]), ("trend", pal["a"])]))
 
     rows = [

@@ -652,6 +652,9 @@ DASH_CSS = """
   color: var(--dl-muted); white-space: nowrap; }
 .dl-lg i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
 .dl-plot { display: flex; align-items: center; justify-content: center; }
+.dl-shot { width: 100%; height: 100%; background-repeat: no-repeat;
+  background-position: center; background-size: contain; }
+.dl-shot.phone { display: none; }
 .dl-plot img { width: 100%; height: 100%; object-fit: contain; }
 .dl-plot-lg { flex: 1 1 auto; min-height: 132px; }
 .dl-plot-sm { height: 106px; }
@@ -690,6 +693,92 @@ DASH_CSS = """
 .dl-dash-note .t { font-size: .65rem; font-weight: 600; color: var(--dl-text); }
 .dl-dash-note .b { font-size: .59rem; color: var(--dl-muted); margin-top: 3px;
   line-height: 1.5; }
+
+/* ---------- narrow screens: phones and small tablets ---------- */
+@media (max-width: 1100px) {
+  .dl-dash-band { flex-direction: column; align-items: flex-start; gap: 9px; }
+  .dl-dash-chips { flex-wrap: wrap; justify-content: flex-start; }
+}
+@media (max-width: 900px) {
+  [data-testid="stMainBlockContainer"] { padding: 14px 14px 64px !important; }
+  [data-testid="stTabs"] [role="tablist"] {
+    flex-wrap: wrap; width: 100%; max-width: 100%; overflow: visible;
+    border-radius: 16px; row-gap: 3px;
+  }
+  [data-testid="stTab"] { padding: 6px 11px !important; }
+  [data-testid="stTab"] p { font-size: .8rem !important; }
+  [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: 10px; }
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    flex: 1 1 100%; width: 100% !important; min-width: 0;
+  }
+  .st-key-dl_topbar [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; }
+  .st-key-dl_topbar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    flex: 1 1 auto; width: auto !important;
+  }
+  .st-key-dl_theme_switch [role="radiogroup"] { margin-left: 0; }
+
+  .dl-dash-band { padding: 11px 13px; }
+  .dl-dash-band .dl-dash-sub { font-size: .71rem; max-width: 100%; }
+  .dl-dash-body { grid-template-columns: 1fr; }
+  .dl-rail { display: none; }
+  .dl-dash-main { padding: 10px; gap: 9px; }
+  .dl-kpis { grid-template-columns: repeat(2, 1fr); }
+  .dl-dash-row { grid-template-columns: 1fr 1fr; }
+  .dl-dash-row > .dl-dp:first-child { grid-column: 1 / -1; }
+  .dl-dash-row3 { grid-template-columns: 1fr 1fr; }
+  .dl-dash-row3 > .dl-dp:nth-child(3) { grid-column: 1 / -1; }
+  .dl-dash-foot { grid-template-columns: 1fr; }
+  .dl-kpi-value { font-size: 1.18rem; }
+  .dl-spark { width: 74px; flex: 0 0 74px; }
+  .dl-dp-head { flex-wrap: wrap; }
+  .dl-legend { flex-wrap: wrap; }
+  .dl-plot-lg { min-height: 118px; }
+  .dl-plot-sm { height: 92px; }
+  .dl-flow-steps { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 560px) {
+  [data-testid="stMainBlockContainer"] { padding: 12px 10px 56px !important; }
+  .dl-brand { gap: 9px; padding: 2px 0 8px; }
+  .dl-mark { width: 34px; height: 34px; border-radius: 10px; flex: 0 0 34px; font-size: 12px; }
+  .dl-brand-name { font-size: 1.06rem; }
+  .dl-brand-sub { display: none; }
+  .st-key-dl_theme_switch [role="radiogroup"],
+  .st-key-dl_theme_switch div[data-baseweb="button-group"] {
+    flex-direction: row !important; flex-wrap: nowrap !important; width: auto;
+    padding: 3px; gap: 2px;
+  }
+  .st-key-dl_theme_switch button {
+    padding: 4px 9px !important; font-size: .72rem !important;
+  }
+  .dl-shot.desk { display: none; }
+  .dl-shot.phone { display: block; }
+  .dl-dash-main { padding: 8px; gap: 8px; }
+  .dl-dash-band { padding: 10px 11px; }
+  .dl-dash-band .dl-dash-title { font-size: .84rem; letter-spacing: .1em; }
+  .dl-dash-band .dl-dash-sub { font-size: .68rem; }
+  .dl-dash-chip { font-size: .56rem; padding: 4px 6px; letter-spacing: .05em; }
+  .dl-kpi { padding: 7px 8px 6px; }
+  .dl-kpi-value { font-size: 1.05rem; }
+  .dl-kpi-unit { font-size: .56rem; }
+  .dl-kpi-label { font-size: .56rem; letter-spacing: .08em; }
+  .dl-kpi-foot { font-size: .56rem; }
+  .dl-spark { width: 58px; flex: 0 0 58px; }
+  .dl-dp { padding: 7px 8px 6px; }
+  .dl-dp-title { font-size: .56rem; letter-spacing: .08em; }
+  .dl-dp-sub { font-size: .56rem; }
+  .dl-lg { font-size: .56rem; }
+  .dl-plot-lg { min-height: 104px; }
+  .dl-plot-sm { height: 86px; }
+  .dl-dl { font-size: .54rem; }
+  .dl-dl span { font-size: .6rem; }
+  .dl-rlabel { font-size: .6rem; }
+  .dl-rvalue { font-size: .64rem; }
+  .dl-flow-steps { grid-template-columns: repeat(2, 1fr); }
+  .dl-fstep span { font-size: .64rem; }
+  .dl-fstep em { font-size: .56rem; }
+  .dl-dash-note .t { font-size: .62rem; }
+  .dl-dash-note .b { font-size: .58rem; }
+}
 """
 
 
