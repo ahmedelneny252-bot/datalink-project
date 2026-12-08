@@ -547,7 +547,9 @@ def tab_results(theme):
 def main():
     init_state()
 
-    theme = st.session_state.get("dl_theme", ui.LIGHT)
+    theme = st.session_state.get("dl_theme")
+    if theme not in ui.TOKENS:
+        theme = ui.LIGHT
     show(ui.css(theme))
 
     with st.container(key="dl_topbar"):
